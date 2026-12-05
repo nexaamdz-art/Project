@@ -13,7 +13,7 @@ create table if not exists public.requests (
   area text not null default '' check (char_length(area) <= 40),
   msg text not null default '' check (char_length(msg) <= 1000),
   consent boolean not null check (consent),
-  lang text not null default 'en' check (lang in ('en','ar')),
+  lang text not null default 'en' check (lang in ('en','ar','fr')),
   status text not null default 'new' check (status in ('new','accepted','rejected')),
   notified_at timestamptz,
   created_at timestamptz not null default now()

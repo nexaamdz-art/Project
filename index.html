@@ -19,6 +19,11 @@ body{font-family:var(--body);background:var(--n) linear-gradient(rgba(88,189,235
 .clay,.jbtn{padding:14px 28px;border-radius:99px;background:linear-gradient(145deg,#a58bf0,var(--v) 60%,#5a36a8);box-shadow:inset 3px 4px 8px rgba(255,255,255,.55),inset -5px -8px 14px rgba(40,15,100,.55),0 14px 28px rgba(121,85,200,.45)}.clay:hover,.jbtn:hover{transform:translateY(-4px) scale(1.05)}
 .glassb{padding:14px 26px;border-radius:99px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.glassb:hover{transform:translateY(-4px);background:rgba(255,255,255,.2)}
 .lgb{padding:0 15px;height:38px;border-radius:99px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.lang-sw{display:inline-flex;align-items:center;gap:2px;padding:3px;height:38px;border-radius:99px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);flex-shrink:0}
+.lang-sw button{height:32px;padding:0 10px;border:0;border-radius:99px;background:transparent;color:rgba(255,255,255,.86);font:800 .78rem/1 var(--body);cursor:pointer;transition:.22s var(--e);white-space:nowrap}
+.lang-sw button:hover{color:#fff;background:rgba(255,255,255,.14)}
+.lang-sw button.on{background:#fff;color:var(--n);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+@media(max-width:600px){.lang-sw{height:34px;padding:2px}.lang-sw button{height:30px;padding:0 7px;font-size:.72rem}}
 .rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rp .7s linear;pointer-events:none}@keyframes rp{to{transform:scale(4);opacity:0}}
 section{position:relative;padding:120px max(6vw,22px) 90px;min-height:80vh}.pgn{position:absolute;top:96px;inset-inline-end:max(4vw,16px);font:700 .85rem monospace;color:#8fa3c8;letter-spacing:.2em}
 .eb{font:800 .75rem var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--s)}h2{font:700 clamp(2rem,5vw,3.6rem)/1.15 var(--ser);margin:8px 0 10px}
@@ -241,7 +246,7 @@ footer{background:#060d20;color:#c1cce0;padding:44px 6vw;text-align:center;displ
 <a class="skip" href="#home" data-k="skip">تخطي إلى المحتوى</a><div id="bar"></div><div id="flip"><div class="fp"><div><small id="fn"></small><b id="ft"></b></div></div></div>
 <header class="top"><a class="brand" href="#home"><span class="lg"><img src="assets/aistudio/file_00000000e9a882438d656f3388431d81_89bff0e2.png" alt="Nexoria Club Logo"></span><span>Nexoria Club</span></a>
 <nav class="links" id="nv"><a class="on" href="#home" data-k="n1">الغلاف</a><a href="#ideas" data-k="n2">الأفكار</a><a href="#activities" data-k="n3">الأنشطة</a><a href="#events" data-k="n4">الفعاليات</a><a href="#gallery" data-k="n5">المعرض</a><a href="#team" data-k="n7">الفريق</a><a href="#join" data-k="n6">انضم</a></nav>
-<div class="tools"><button class="lgb" id="lang">English</button><a class="clay mg" href="#join" data-k="cta">كن عضواً</a></div><button class="mb" id="mb" aria-label="Menu">☰</button></header>
+<div class="tools"><div class="lang-sw" id="langSw" role="group" aria-label="Language"><button type="button" data-l="ar">عربي</button><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></div><a class="clay mg" href="#join" data-k="cta">كن عضواً</a></div><button class="mb" id="mb" aria-label="Menu">☰</button></header>
 <main>
 <section class="hero" id="home"><div class="cover rv in">
 <div class="campus"></div>
@@ -400,9 +405,69 @@ const EN={
   jn:'Join Now',
   ft:'Multidisciplinary Student Club · Higher Teachers’ School (ENS) Béjaïa'
 };
+const FR={
+  skip:'Aller au contenu',
+  brand:'Nexoria Club',
+  n1:'Accueil',n2:'Idées',n3:'Activités',n4:'Événements',n5:'Galerie',n7:'Équipe',n6:'Rejoindre',
+  cta:'Devenir membre',
+  s1b:'Club étudiant multidisciplinaire',
+  s2:'ENS Béjaïa',
+  s1c:'La différence nous unit',
+  s2b:'La diversité fait notre force',
+  j1:'Rejoindre le club',
+  j2:'Ouvrir le carnet ↗',
+  e2:'02 / Tableau d’idées',
+  h2:'La diversité est notre force et notre créativité.',
+  p2:'Nexoria est un club étudiant multidisciplinaire qui réunit sciences, technologie, arts, sport, langues, action sociale et événements — parce que la différence nous unit et la diversité nous distingue.',
+  q1:'Un seul monde, des passions sans limites',
+  s2_m_t:'Mathématiques',s2_m_d:'Des idées infinies par les nombres…',
+  s2_s_t:'Sciences',s2_s_d:'Expériences, recherche et concours…',
+  s2_a_t:'Arts & Créativité',s2_a_d:'Dessin, design, photo et artisanat…',
+  s2_l_t:'Langues & Lettres',s2_l_d:'Langues, traduction et écriture…',
+  s2_r_t:'Culture & Lecture',s2_r_d:'Savoir et échanges culturels…',
+  s2_p_t:'Physique',s2_p_d:'Explorer les lois de l’univers…',
+  s2_sp_t:'Sport',s2_sp_d:'Défis, tournois et esprit d’équipe…',
+  e3:'03 / Objectifs & Activités',
+  h3:'Des idées en mouvement.',
+  p3:'Chez Nexoria, l’étudiant n’est pas un simple spectateur — nous révélons les talents, développons le leadership et transformons les idées en projets concrets.',
+  fl1:'Compétences',a1:'Ateliers & Compétences',a1p:'Développer le leadership, le travail d’équipe et les compétences pratiques en technologie, IA, langues et créativité.',
+  fl2:'Défis',a2:'Tournois & Concours',a2p:'Défis sportifs, tournois, concours intellectuels et scientifiques où l’esprit d’équipe rencontre l’excellence.',
+  fl3:'Projets',a3:'Talents & Projets concrets',a3p:'Découvrir les talents étudiants en sciences, arts, programmation et littérature, et concrétiser leurs idées.',
+  fl4:'Communauté',a4:'Bénévolat & Événements',a4p:'Campagnes de sensibilisation, actions caritatives, journées portes ouvertes, sorties et partenariats avec d’autres clubs.',
+  e4:'04 / Calendrier',
+  cal:'Nos prochains rendez-vous.',
+  p4:'Le calendrier en direct des conférences, ateliers, tournois, sorties et initiatives.',
+  e5:'05 / Archives visuelles',
+  vis:'Galerie visuelle.',
+  vis_s:'Archives visuelles',
+  g_note:'Idées en cours',
+  p5:'Un mur vivant où le scientifique rencontre l’artiste, le développeur retrouve le sportif et le passionné de langues rejoint le bénévole.',
+  e7:'07 / L’équipe du club',
+  h7:'L’équipe du club.',
+  p7:'Les responsables et membres qui animent les activités et projets de Nexoria Club.',
+  e6:'06 / Lettre d’adhésion',
+  h6:'Où votre passion vous mènera-t-elle ?',
+  p6:'Nous voulons faire de Nexoria un espace où scientifiques, artistes, développeurs, sportifs, passionnés de langues et bénévoles se rencontrent. Choisissez votre domaine et partagez votre idée.',
+  pt:'Demande d’adhésion',
+  f1:'Nom complet',
+  f2:'Adresse e-mail',
+  f3:'Spécialité / Année',
+  f4:'Domaine d’intérêt',
+  o1:'Domaine scientifique',o2:'Arts & Créativité',o3:'Sport',o4:'Technologie & IA',o5:'Langues & Culture',o6:'Action sociale & humanitaire',o7:'Événements & Sorties',
+  f5:'Quel talent ou projet souhaitez-vous développer avec nous ?',
+  cs:'J’accepte que Nexoria Club me contacte au sujet de ma demande d’adhésion et des activités du club.',
+  jn:'Rejoindre',
+  ft:'Club étudiant multidisciplinaire · École Normale Supérieure (ENS) Béjaïa'
+};
+const LANGS={ar:AR,en:EN,fr:FR};
+const TITLES={
+  ar:'Nexoria Club — نادٍ طلابي متعدد المجالات · المدرسة العليا للأساتذة بجاية',
+  fr:'Nexoria Club — Club étudiant multidisciplinaire · ENS Béjaïa',
+  en:'Nexoria Club — Multidisciplinary Student Club · ENS Béjaïa'
+};
 let L='ar';
-function setL(l){L=l;document.documentElement.lang=l;document.documentElement.dir=l=='ar'?'rtl':'ltr';document.title=l=='ar'?'Nexoria Club — نادٍ طلابي متعدد المجالات · المدرسة العليا للأساتذة بجاية':'Nexoria Club — Multidisciplinary Student Club · ENS Béjaïa';$$('[data-k]').forEach(e=>{const val=(l=='ar'?AR:EN)[e.dataset.k];if(val!==undefined)e.textContent=val});$('#lang').textContent=l=='ar'?'English':'العربية';$('#lang').dataset.l=l;render();if(typeof syncMod==='function')syncMod();if(typeof drawArrows==='function')requestAnimationFrame(drawArrows)}
-$('#lang').onclick=()=>{setL(L=='en'?'ar':'en');try{localStorage.astra_lang=L}catch(e){}};
+function setL(l){if(!LANGS[l])l='ar';L=l;document.documentElement.lang=l;document.documentElement.dir=l=='ar'?'rtl':'ltr';document.title=TITLES[l];const dict=LANGS[l];$$('[data-k]').forEach(e=>{const val=dict[e.dataset.k];if(val!==undefined)e.textContent=val});$$('#langSw button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));render();if(typeof syncMod==='function')syncMod();if(typeof drawArrows==='function')requestAnimationFrame(drawArrows)}
+$$('#langSw button').forEach(b=>b.onclick=()=>{setL(b.dataset.l);try{localStorage.astra_lang=L}catch(e){}});
 $('#mb').onclick=()=>$('#nv').classList.toggle('open');$$('#nv a').forEach(a=>a.onclick=()=>$('#nv').classList.remove('open'));
 
 const J=(n,a,b,f)=>Array.from({length:n+1},(_,i)=>f(i/n*100,a+Math.random()*(b-a)));
@@ -527,7 +592,7 @@ if(tmWrap){const tio=new IntersectionObserver(es=>es.forEach(e=>tmWrap.classList
  tmWrap.addEventListener('click',e=>{const nav=e.target.closest('.tm-nav');if(nav){const tr=tmWrap.querySelector('.tm-track');if(tr){const dir=document.documentElement.dir==='rtl'?-1:1,step=Math.min(tr.clientWidth*.82,500);tr.scrollBy({left:(nav.classList.contains('next')?1:-1)*dir*step,behavior:'smooth'})}return}if(e.target.closest('a'))return;const b=e.target.closest('.tm-badge');if(b)flipBadge(b)});
  tmWrap.addEventListener('keydown',e=>{if(e.target.closest('a'))return;const b=e.target.closest('.tm-badge');if(!b)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();flipBadge(b)}else if(e.key==='Escape'&&b.classList.contains('flipped'))flipBadge(b)})}
 const fmod=$('#fmod'),fmX=$('#fmX');let activeFo=null;
-function syncMod(){if(!activeFo||!fmod)return;const pg=activeFo.querySelector('.pg');$('#fmNo').textContent=pg.dataset.no||'';$('#fmTab').textContent=activeFo.querySelector('.tab')?.textContent||'';$('#fmT').textContent=pg.querySelector('h3')?.textContent||'';$('#fmP').textContent=pg.querySelector('p')?.textContent||'';const im=pg.querySelector('img');if(im){$('#fmImg').src=im.src;$('#fmImg').alt=pg.querySelector('h3')?.textContent||''}$('#fmX').setAttribute('aria-label',L=='ar'?'إغلاق':'Close')}
+function syncMod(){if(!activeFo||!fmod)return;const pg=activeFo.querySelector('.pg');$('#fmNo').textContent=pg.dataset.no||'';$('#fmTab').textContent=activeFo.querySelector('.tab')?.textContent||'';$('#fmT').textContent=pg.querySelector('h3')?.textContent||'';$('#fmP').textContent=pg.querySelector('p')?.textContent||'';const im=pg.querySelector('img');if(im){$('#fmImg').src=im.src;$('#fmImg').alt=pg.querySelector('h3')?.textContent||''}$('#fmX').setAttribute('aria-label',L=='ar'?'إغلاق':L=='fr'?'Fermer':'Close')}
 function openFo(fo){if(!fmod)return;if(activeFo&&activeFo!==fo){activeFo.classList.remove('is-open');activeFo.setAttribute('aria-expanded','false')}activeFo=fo;fo.classList.add('is-open');fo.setAttribute('aria-expanded','true');syncMod();fmod.hidden=false;requestAnimationFrame(()=>fmod.classList.add('open'));fmX?.focus()}
 function closeFo(){if(!fmod||!activeFo)return;const prev=activeFo;fmod.classList.remove('open');prev.classList.remove('is-open');prev.setAttribute('aria-expanded','false');activeFo=null;setTimeout(()=>{if(!activeFo){fmod.hidden=true;prev.focus()}},rm.matches?10:280)}
 fos.forEach(fo=>{fo.addEventListener('click',()=>openFo(fo));fo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFo(fo)}})});
@@ -538,41 +603,42 @@ addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/i
 function tilt(){$$('.tilt').forEach(el=>{if(el._t)return;el._t=1;el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(800px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-6px)`});el.addEventListener('pointerleave',()=>el.style.transform='')})}tilt();
 $$('.mg').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.22}px ${(e.clientY-r.top-r.height/2)*.3}px`});b.addEventListener('pointerleave',()=>b.style.translate='')});
 document.addEventListener('click',e=>{const b=e.target.closest('.clay,.glassb,.jbtn,.lgb');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),p=document.createElement('span');p.className='rp';p.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(p);setTimeout(()=>p.remove(),700)});
-$('#fm').addEventListener('submit',async e=>{const f=e.target,F=window.ASTRA_SB,a=L=='ar',fe=$('#fe'),loc=location.protocol=='file:'||['localhost','127.0.0.1'].includes(location.hostname),done=()=>{$('#ok').classList.add('on');f.reset();try{localStorage.astra_sub=Date.now()}catch(err){}};
+$('#fm').addEventListener('submit',async e=>{const f=e.target,F=window.ASTRA_SB,a=L=='ar',fr=L=='fr',fe=$('#fe'),loc=location.protocol=='file:'||['localhost','127.0.0.1'].includes(location.hostname),done=()=>{$('#ok').classList.add('on');f.reset();try{localStorage.astra_sub=Date.now()}catch(err){}};
  if(!F){if(loc){e.preventDefault();done()}return}
  e.preventDefault();fe.textContent='';if(f.elements['bot-field'].value)return;
  let lastSub=0;try{lastSub=+localStorage.astra_sub||0}catch(err){}
- if(Date.now()-lastSub<6e4)return fe.textContent=a?'يرجى الانتظار دقيقة قبل إرسال طلب آخر.':'Please wait a minute before sending another application.';
+ if(Date.now()-lastSub<6e4)return fe.textContent=a?'يرجى الانتظار دقيقة قبل إرسال طلب آخر.':fr?'Veuillez patienter une minute avant d’envoyer une autre demande.':'Please wait a minute before sending another application.';
  const v=Object.fromEntries(new FormData(f)),em=(v.email||'').trim().toLowerCase();
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||(v.name||'').trim().length<2)return fe.textContent=a?'يرجى التحقق من الاسم والبريد الإلكتروني.':'Please enter a valid name and email address.';
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||(v.name||'').trim().length<2)return fe.textContent=a?'يرجى التحقق من الاسم والبريد الإلكتروني.':fr?'Veuillez vérifier votre nom et votre adresse e-mail.':'Please enter a valid name and email address.';
  const b=f.querySelector('.jbtn');if(b)b.disabled=true;
- try{const r=await fetch(F.url+'/rest/v1/requests',{method:'POST',headers:{apikey:F.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:v.name.trim(),email:em,dept:(v.dept||'').trim(),area:v.area||'',msg:(v.msg||'').trim(),consent:true,lang:L})});
-  if(r.ok)done();else fe.textContent=r.status==409?(a?'تم التقديم بهذا البريد الإلكتروني مسبقاً. شكراً لاهتمامك!':'This email has already been used to apply. Thank you!'):(a?'تعذّر الإرسال، يرجى المحاولة لاحقاً.':'Could not send your application, please try again later.')}
- catch(err){fe.textContent=a?'تعذّر الإرسال، تحقق من الاتصال بالإنترنت.':'Could not send, please check your connection.'}
+ const sendReq=lang=>fetch(F.url+'/rest/v1/requests',{method:'POST',headers:{apikey:F.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:v.name.trim(),email:em,dept:(v.dept||'').trim(),area:v.area||'',msg:(v.msg||'').trim(),consent:true,lang})});
+ try{let r=await sendReq(L);if(r.status==400&&L=='fr')r=await sendReq('en');
+  if(r.ok)done();else fe.textContent=r.status==409?(a?'تم التقديم بهذا البريد الإلكتروني مسبقاً. شكراً لاهتمامك!':fr?'Une demande a déjà été envoyée avec cet e-mail. Merci !':'This email has already been used to apply. Thank you!'):(a?'تعذّر الإرسال، يرجى المحاولة لاحقاً.':fr?'Envoi impossible, veuillez réessayer plus tard.':'Could not send your application, please try again later.')}
+ catch(err){fe.textContent=a?'تعذّر الإرسال، تحقق من الاتصال بالإنترنت.':fr?'Envoi impossible, vérifiez votre connexion Internet.':'Could not send, please check your connection.'}
  if(b)b.disabled=false});
 const C=window.ASTRAMIND_CONFIG||{},DR=(()=>{try{return location.search.includes('preview')&&JSON.parse(localStorage.getItem('astra_draft'))}catch(e){}})();let D=DR||window.ASTRA_DATA||{};
-const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ok=u=>/^(#|\/|https?:\/\/|mailto:)/.test(u||''),P=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}/.test(s))return new Date(NaN);const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)},tx=(o,k)=>h((L=='ar'?o[k+'_ar']||o[k+'_en']:o[k+'_en']||o[k+'_ar'])||''),TY={workshop:['WORKSHOP','ورشة'],conference:['CONFERENCE','مؤتمر'],contest:['COMPETITION','مسابقة'],meet:['MEETUP','لقاء'],news:['NEWS','خبر']},loc=()=>L=='ar'?'ar-DZ':'en-GB',T0=()=>new Date().setHours(0,0,0,0);
-const daysLeft=(n,ar)=>n<0?'':n==0?(ar?'اليوم!':'Today!'):n==1?(ar?'غداً!':'Tomorrow!'):n==2?(ar?'بعد غد · باقي يومان ✦':'2 days to go ✦'):ar?`باقي ${n} ${n<=10?'أيام':'يوماً'} ✦`:`${n} days to go ✦`;
-const card=e=>{const n=Math.round((P(e.date)-T0())/864e5),a=L=='ar',t=TY[e.type]||TY.workshop;return `<article class="news${e.img?'':' noimg'}"><div class="kk"><span>${t[+a]}</span><span>${P(e.date).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})}${e.time?' · '+h(e.time):''}</span></div><div><h3>${tx(e,'t')}</h3><p class="hand" style="columns:1;display:block;font-size:1.3rem;margin-top:6px">${tx(e,'d')}${e.place?'<br>📍 '+h(e.place):''}</p></div>${e.img?`<img src="${h(e.img)}" alt="${tx(e,'t')}">`:''}<div class="cd">${daysLeft(n,a)}</div></article>`};
+const h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ok=u=>/^(#|\/|https?:\/\/|mailto:)/.test(u||''),P=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}/.test(s))return new Date(NaN);const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)},tx=(o,k)=>h((L=='ar'?o[k+'_ar']||o[k+'_en']:L=='fr'?o[k+'_fr']||o[k+'_en']||o[k+'_ar']:o[k+'_en']||o[k+'_ar'])||''),TY={workshop:['WORKSHOP','ورشة','ATELIER'],conference:['CONFERENCE','مؤتمر','CONFÉRENCE'],contest:['COMPETITION','مسابقة','COMPÉTITION'],meet:['MEETUP','لقاء','RENCONTRE'],news:['NEWS','خبر','ACTUALITÉ']},loc=()=>L=='ar'?'ar-DZ':L=='fr'?'fr-FR':'en-GB',T0=()=>new Date().setHours(0,0,0,0),ti=()=>L=='ar'?1:L=='fr'?2:0;
+const daysLeft=(n,lang)=>n<0?'':n==0?(lang=='ar'?'اليوم!':lang=='fr'?"Aujourd'hui !":'Today!'):n==1?(lang=='ar'?'غداً!':lang=='fr'?'Demain !':'Tomorrow!'):n==2?(lang=='ar'?'بعد غد · باقي يومان ✦':lang=='fr'?'Dans 2 jours ✦':'2 days to go ✦'):lang=='ar'?`باقي ${n} ${n<=10?'أيام':'يوماً'} ✦`:lang=='fr'?`Dans ${n} jours ✦`:`${n} days to go ✦`;
+const card=e=>{const n=Math.round((P(e.date)-T0())/864e5),t=TY[e.type]||TY.workshop;return `<article class="news${e.img?'':' noimg'}"><div class="kk"><span>${t[ti()]}</span><span>${P(e.date).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'})}${e.time?' · '+h(e.time):''}</span></div><div><h3>${tx(e,'t')}</h3><p class="hand" style="columns:1;display:block;font-size:1.3rem;margin-top:6px">${tx(e,'d')}${e.place?'<br>📍 '+h(e.place):''}</p></div>${e.img?`<img src="${h(e.img)}" alt="${tx(e,'t')}">`:''}<div class="cd">${daysLeft(n,L)}</div></article>`};
 function render(){
  $('.ann')?.remove();const A=D.announce||{},sh=A.on&&tx(A,'t')&&!sessionStorage.annx;document.body.classList.toggle('ha',!!sh);
- if(sh){const d=document.createElement('div');d.className='ann';d.innerHTML=`<span>📢 ${tx(A,'t')}</span>${ok(A.link)?`<a href="${h(A.link)}">${L=='ar'?'التفاصيل':'Details'} →</a>`:''}<button aria-label="close">×</button>`;d.querySelector('button').onclick=()=>{sessionStorage.annx=1;render()};document.body.prepend(d)}
- const ev=(D.events||[]).filter(e=>e.date&&!isNaN(P(e.date))).sort((x,y)=>P(x.date)-P(y.date)),ar=L=='ar',mn=d=>P(d).toLocaleDateString(loc(),{month:'short'}).toUpperCase();
- $('#evs').innerHTML=(ev.length?ev:[]).slice(0,4).map((e,i)=>`<div class="tile rv in" style="--r:${[-2,1.5,-1,2][i%4]}deg"><div class="dt"><small>${mn(e.date)}</small><b>${P(e.date).getDate()}</b><em>${P(e.date).toLocaleDateString(loc(),{weekday:'long'})}</em></div><div class="gl">${e.img?`<img src="${h(e.img)}" alt="">`:''}<div><span class="ty">${TY[e.type]?TY[e.type][+ar]:''}</span><h3>${tx(e,'t')}</h3><p>${tx(e,'d')}${e.place?' · 📍 '+h(e.place):''}</p><small>${daysLeft(Math.round((P(e.date)-T0())/864e5),ar)}</small></div></div></div>`).join('')||`<p class="hand big">${ar?'مواعيد جديدة قريباً ✦':'New dates soon ✦'}</p>`;
+ if(sh){const d=document.createElement('div');d.className='ann';d.innerHTML=`<span>📢 ${tx(A,'t')}</span>${ok(A.link)?`<a href="${h(A.link)}">${L=='ar'?'التفاصيل':L=='fr'?'Détails':'Details'} →</a>`:''}<button aria-label="close">×</button>`;d.querySelector('button').onclick=()=>{sessionStorage.annx=1;render()};document.body.prepend(d)}
+ const ev=(D.events||[]).filter(e=>e.date&&!isNaN(P(e.date))).sort((x,y)=>P(x.date)-P(y.date)),ar=L=='ar',fr=L=='fr',mn=d=>P(d).toLocaleDateString(loc(),{month:'short'}).toUpperCase();
+ $('#evs').innerHTML=(ev.length?ev:[]).slice(0,4).map((e,i)=>`<div class="tile rv in" style="--r:${[-2,1.5,-1,2][i%4]}deg"><div class="dt"><small>${mn(e.date)}</small><b>${P(e.date).getDate()}</b><em>${P(e.date).toLocaleDateString(loc(),{weekday:'long'})}</em></div><div class="gl">${e.img?`<img src="${h(e.img)}" alt="">`:''}<div><span class="ty">${TY[e.type]?TY[e.type][ti()]:''}</span><h3>${tx(e,'t')}</h3><p>${tx(e,'d')}${e.place?' · 📍 '+h(e.place):''}</p><small>${daysLeft(Math.round((P(e.date)-T0())/864e5),L)}</small></div></div></div>`).join('')||`<p class="hand big">${ar?'مواعيد جديدة قريباً ✦':fr?'Nouvelles dates bientôt ✦':'New dates soon ✦'}</p>`;
  $('#wl').innerHTML=(D.gallery||[]).map((x,i)=>`<figure class="pol tilt in ${i<7?'g'+i:'gx'}" style="animation-delay:${i*.08}s${i>=7?`;--gx:${(i-7)%4};--gy:${Math.floor((i-7)/4)}`:''}"><i class="clp"></i><img src="${h(x.img)}" alt="${tx(x,'c')}"><figcaption class="hand">${tx(x,'c')}</figcaption></figure>`).join('');tilt();
  const tm=(D.team||[]).map(m=>{const isSup=!!m.supervisor||/مشرف|advisor|supervisor/i.test((m.role_ar||'')+' '+(m.role_en||''));const tier=m.tier||(isSup||/رئيس|نائب|president|vice/i.test((m.role_ar||'')+' '+(m.role_en||''))?'lead':/قسم|head/i.test((m.role_ar||'')+' '+(m.role_en||''))?'head':'member');return{...m,isSup,tier}});
  const leads=tm.filter(m=>m.tier=='lead'),rest=[...tm.filter(m=>m.tier=='head'),...tm.filter(m=>m.tier!='lead'&&m.tier!='head')];
- const badge=(m,i)=>{const nm=tx(m,'name'),rl=tx(m,'role'),bio=tx(m,'bio'),lk=m.links||{},igUrl=(lk.instagram||'').trim(),emVal=(lk.email||'').trim().replace(/^mailto:/i,''),ig=ok(igUrl)?`<a href="${h(igUrl)}" target="_blank" rel="noopener">Instagram</a>`:'',em=emVal?`<a href="mailto:${h(emVal)}">${ar?'البريد':'Email'}</a>`:'',ph=m.photo?h(m.photo):'assets/aistudio/file_00000000e9a882438d656f3388431d81_89bff0e2.png';
-  return `<div class="tm-badge${m.isSup?' is-sup':''}" role="button" tabindex="0" aria-pressed="false" aria-label="${nm} — ${rl}" style="--sw:${i%2?'-2.1deg':'2.1deg'};--sd:${i%4}"><div class="tm-strap" aria-hidden="true"></div><div class="tm-card"><div class="tm-face tm-front"><div class="tm-hole" aria-hidden="true"></div><div class="tm-hdr"><img src="assets/aistudio/file_00000000e9a882438d656f3388431d81_89bff0e2.png" alt=""><span>Nexoria Club</span></div><img class="tm-av" src="${ph}" alt="${nm}" onerror="this.src='assets/aistudio/file_00000000e9a882438d656f3388431d81_89bff0e2.png'"><b class="tm-name">${nm}</b><span class="tm-role">${rl}</span><span class="tm-hint">${ar?'↺ اضغط للتفاصيل':'↺ Tap for details'}</span></div><div class="tm-face tm-back"><b class="tm-bname">${nm}</b><span class="tm-brole">${rl}</span><div class="tm-meta">${m.major?`<span>🎓 ${h(m.major)}</span>`:''}${m.year?`<span>📅 ${h(m.year)}</span>`:''}</div>${bio?`<p class="tm-bio">${bio}</p>`:''}${ig||em?`<div class="tm-links">${ig}${em}</div>`:''}</div></div></div>`};
+ const badge=(m,i)=>{const nm=tx(m,'name'),rl=tx(m,'role'),bio=tx(m,'bio'),lk=m.links||{},igUrl=(lk.instagram||'').trim(),emVal=(lk.email||'').trim().replace(/^mailto:/i,''),ig=ok(igUrl)?`<a href="${h(igUrl)}" target="_blank" rel="noopener">Instagram</a>`:'',em=emVal?`<a href="mailto:${h(emVal)}">${ar?'البريد':fr?'E-mail':'Email'}</a>`:'',ph=m.photo?h(m.photo):'assets/aistudio/file_00000000e9a882438d656f3388431d81_89bff0e2.png';
+  return `<div class="tm-badge${m.isSup?' is-sup':''}" role="button" tabindex="0" aria-pressed="false" aria-label="${nm} — ${rl}" style="--sw:${i%2?'-2.1deg':'2.1deg'};--sd:${i%4}"><div class="tm-strap" aria-hidden="true"></div><div class="tm-card"><div class="tm-face tm-front"><div class="tm-hole" aria-hidden="true"></div><div class="tm-hdr"><img src="assets/aistudio/file_00000000e9a882438d656f3388431d81_89bff0e2.png" alt=""><span>Nexoria Club</span></div><img class="tm-av" src="${ph}" alt="${nm}" onerror="this.src='assets/aistudio/file_00000000e9a882438d656f3388431d81_89bff0e2.png'"><b class="tm-name">${nm}</b><span class="tm-role">${rl}</span><span class="tm-hint">${ar?'↺ اضغط للتفاصيل':fr?'↺ Toucher pour voir':'↺ Tap for details'}</span></div><div class="tm-face tm-back"><b class="tm-bname">${nm}</b><span class="tm-brole">${rl}</span><div class="tm-meta">${m.major?`<span>🎓 ${h(m.major)}</span>`:''}${m.year?`<span>📅 ${h(m.year)}</span>`:''}</div>${bio?`<p class="tm-bio">${bio}</p>`:''}${ig||em?`<div class="tm-links">${ig}${em}</div>`:''}</div></div></div>`};
  const allTm=[...leads,...rest];
- $('#tm').innerHTML=allTm.length?`<div class="tm-stage"><button class="tm-nav prev" type="button" aria-label="${ar?'السابق':'Previous'}"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button><div class="tm-track">${allTm.map((m,i)=>badge(m,i)).join('')}</div><button class="tm-nav next" type="button" aria-label="${ar?'التالي':'Next'}"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button></div><p class="tm-swipe">${ar?'اسحب أفقياً لتصفح جميع الأعضاء ⇄':'Swipe horizontally to browse all members ⇄'}</p>`:'';
+ $('#tm').innerHTML=allTm.length?`<div class="tm-stage"><button class="tm-nav prev" type="button" aria-label="${ar?'السابق':fr?'Précédent':'Previous'}"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg></button><div class="tm-track">${allTm.map((m,i)=>badge(m,i)).join('')}</div><button class="tm-nav next" type="button" aria-label="${ar?'التالي':fr?'Suivant':'Next'}"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></button></div><p class="tm-swipe">${ar?'اسحب أفقياً لتصفح جميع الأعضاء ⇄':fr?'Faites glisser pour voir tous les membres ⇄':'Swipe horizontally to browse all members ⇄'}</p>`:'';
  const ct=D.contact||{},em=(ct.email&&!/example\.com|astramind/i.test(ct.email))?ct.email:C.email;if(em){$('#em').href='mailto:'+em;$('#em').textContent=em}
  $('#so').innerHTML=Object.entries(ct.social||C.social||{}).filter(([k,v])=>ok(v)).map(([k,v])=>`<a href="${h(v)}" target="_blank" rel="noopener">${k[0].toUpperCase()+k.slice(1)}</a>`).join('')}
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]'),id=a&&a.getAttribute('href').slice(1),t=id&&document.getElementById(id);if(!t)return;e.preventDefault();$('#nv').classList.remove('open');const y=t.getBoundingClientRect().top+scrollY;
  if(matchMedia('(prefers-reduced-motion:reduce)').matches||Math.abs(y-scrollY)<innerHeight*.6)return scrollTo({top:y,behavior:'smooth'});
  const nl=$(`#nv a[href="#${id}"]`),f=$('#flip');$('#ft').textContent=nl?nl.textContent:'';$('#fn').textContent='— '+(secs.indexOf(t)+1)+' —';f.className='in';setTimeout(()=>{scrollTo({top:y,behavior:'instant'});f.className='out'},720);setTimeout(()=>f.className='',1650)});
 $('#yr').textContent=new Date().getFullYear();
-if(localStorage.astra_lang=='en')setL('en');else setL('ar');
+const sl=localStorage.astra_lang;setL(sl=='en'||sl=='fr'||sl=='ar'?sl:'ar');
 const S=window.ASTRA_SB,isOldTm=t=>Array.isArray(t)&&t.length===6&&t[0]?.name_ar==='أمين بن علي'&&t[2]?.name_ar==='د. كريم منصوري';if(S)fetch(`${S.url}/rest/v1/site_content?id=eq.1&select=data`,{headers:{apikey:S.key}}).then(r=>r.ok?r.json():[]).then(a=>{const d=a[0]&&a[0].data;if(d&&Object.keys(d).length&&!DR){D={...(window.ASTRA_DATA||{}),...d};if(((!Array.isArray(d.team)||!d.team.length)&&!d._teamInit||isOldTm(d.team))&&window.ASTRA_DATA?.team?.length)D.team=window.ASTRA_DATA.team;if(!D.contact?.email||/example\.com|astramind/i.test(D.contact.email))D.contact={...(D.contact||{}),email:(window.ASTRA_DATA?.contact?.email||C.email)};render()}}).catch(()=>{});
 $('#rzGate')?.addEventListener('click',()=>{location.href='v7q-notes-83p.html'});
 render();

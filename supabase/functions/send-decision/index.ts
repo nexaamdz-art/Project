@@ -3,7 +3,7 @@
 // Gmail Secrets (no domain needed):
 //   supabase secrets set GMAIL_WEBHOOK_URL=https://script.google.com/macros/s/xxx/exec GMAIL_SECRET=your_secret ADMIN_EMAIL=nexa.am.dz@gmail.com
 // Or Resend Secrets (requires verified domain):
-//   supabase secrets set RESEND_API_KEY=re_xxx FROM_EMAIL="AstraMind <club@yourdomain.com>" ADMIN_EMAIL=you@mail.com
+//   supabase secrets set RESEND_API_KEY=re_xxx FROM_EMAIL="Nexoria Club <club@yourdomain.com>" ADMIN_EMAIL=you@mail.com
 // Optional: REPLY_TO=club@mail.com  CLUB_LINK=https://chat.whatsapp.com/xxxx  SITE_URL=https://your-site.com
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
@@ -19,7 +19,7 @@ function build(name: string, lang: string, status: string, link: string, site: s
   const ar = lang === 'ar', n = esc(name)
   const T = {
     accepted: ar
-      ? { s: 'مرحباً بك في Nexoria Club 🎉', h: `مرحباً ${n}،`, p: 'يسعدنا إبلاغك بقبول طلب انضمامك إلى نادي Nexoria Club للعلوم والابتكار. أهلاً بك بيننا!', b: 'انضم إلى مجتمعنا' }
+      ? { s: 'مرحباً بك في Nexoria Club 🎉', h: `مرحباً ${n}،`, p: 'يسعدنا إبلاغك بقبول طلب انضمامك إلى نادي Nexoria Club. أهلاً بك بيننا!', b: 'انضم إلى مجتمعنا' }
       : { s: 'Welcome to Nexoria Club 🎉', h: `Hi ${n},`, p: 'We are happy to let you know that your membership request to Nexoria Club has been accepted. Welcome aboard!', b: 'Join our community' },
     rejected: ar
       ? { s: 'بخصوص طلب انضمامك إلى Nexoria Club', h: `مرحباً ${n}،`, p: 'شكراً لاهتمامك بالنادي. لم نتمكن من قبول طلبك في الوقت الحالي، ونرحّب بك لتقديم طلب جديد في الدفعة القادمة.', b: '' }

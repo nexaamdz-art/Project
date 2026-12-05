@@ -30,7 +30,7 @@ drop policy if exists "visitors can submit" on public.requests;
 drop policy if exists "admin read" on public.requests;
 drop policy if exists "admin update" on public.requests;
 drop policy if exists "admin delete" on public.requests;
-create policy "visitors can submit" on public.requests for insert to anon with check (consent = true);
+create policy "visitors can submit" on public.requests for insert to anon with check (consent = true and email !~* 'estin');
 create policy "admin read" on public.requests for select to authenticated using (public.is_admin());
 create policy "admin update" on public.requests for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "admin delete" on public.requests for delete to authenticated using (public.is_admin());

@@ -610,12 +610,16 @@ addEventListener('pointermove',e=>{const x=e.clientX/innerWidth-.5,y=e.clientY/i
 function tilt(){$$('.tilt').forEach(el=>{if(el._t)return;el._t=1;el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(800px) rotateY(${x*14}deg) rotateX(${-y*14}deg) translateY(-6px)`});el.addEventListener('pointerleave',()=>el.style.transform='')})}tilt();
 $$('.mg').forEach(b=>{b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect();b.style.translate=`${(e.clientX-r.left-r.width/2)*.22}px ${(e.clientY-r.top-r.height/2)*.3}px`});b.addEventListener('pointerleave',()=>b.style.translate='')});
 document.addEventListener('click',e=>{const b=e.target.closest('.clay,.glassb,.jbtn,.lgb');if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),p=document.createElement('span');p.className='rp';p.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(p);setTimeout(()=>p.remove(),700)});
+const emIn=$('#fm input[name="email"]');
+emIn?.addEventListener('input',()=>{if($('#fe').textContent)$('#fe').textContent=''});
 $('#fm').addEventListener('submit',async e=>{const f=e.target,F=window.ASTRA_SB,a=L=='ar',fr=L=='fr',fe=$('#fe'),loc=location.protocol=='file:'||['localhost','127.0.0.1'].includes(location.hostname),done=()=>{$('#ok').classList.add('on');f.reset();try{localStorage.astra_sub=Date.now()}catch(err){}};
+ const v=Object.fromEntries(new FormData(f)),em=(v.email||'').trim().toLowerCase();
+ fe.textContent='';
+ if(/estin/i.test(em)){e.preventDefault();fe.textContent=a?'الايميل غير صالح':fr?'Adresse e-mail invalide.':'Invalid email address.';emIn?.focus();return}
  if(!F){if(loc){e.preventDefault();done()}return}
- e.preventDefault();fe.textContent='';if(f.elements['bot-field'].value)return;
+ e.preventDefault();if(f.elements['bot-field'].value)return;
  let lastSub=0;try{lastSub=+localStorage.astra_sub||0}catch(err){}
  if(Date.now()-lastSub<6e4)return fe.textContent=a?'يرجى الانتظار دقيقة قبل إرسال طلب آخر.':fr?'Veuillez patienter une minute avant d’envoyer une autre demande.':'Please wait a minute before sending another application.';
- const v=Object.fromEntries(new FormData(f)),em=(v.email||'').trim().toLowerCase();
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)||(v.name||'').trim().length<2)return fe.textContent=a?'يرجى التحقق من الاسم والبريد الإلكتروني.':fr?'Veuillez vérifier votre nom et votre adresse e-mail.':'Please enter a valid name and email address.';
  const b=f.querySelector('.jbtn');if(b)b.disabled=true;
  const sendReq=lang=>fetch(F.url+'/rest/v1/requests',{method:'POST',headers:{apikey:F.key,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:v.name.trim(),email:em,dept:(v.dept||'').trim(),area:v.area||'',msg:(v.msg||'').trim(),consent:true,lang})});

@@ -629,7 +629,7 @@ $('#fm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  try{const turnstileToken=await executeTurnstile();
   const r=await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:(v.name||'').trim(),email:em,dept:(v.dept||'').trim(),area:v.area||'',msg:(v.msg||'').trim(),consent:!!f.elements.consent?.checked,lang:L,turnstileToken,botField:f.elements['bot-field']?.value||'',companyWebsite:f.elements['company_website']?.value||'',formStartedAt})});
   const data=await r.json().catch(()=>({}));
-  if(r.ok){$('#ok').classList.add('on');if(fsEl){fsEl.textContent=data.message||(a?'تم إرسال رابط تأكيد إلى بريدك الإلكتروني — افتح الرسالة واضغط على الرابط لإتمام تسجيلك.':fr?'Un lien de confirmation a été envoyé à votre adresse e-mail.':'A verification link has been sent to your email.');fsEl.hidden=false}f.reset();formStartedAt=Date.now()}
+  if(r.ok){$('#ok').classList.add('on');if(fsEl){fsEl.textContent=data.message||(a?'تم إرسال طلب انتسابك بنجاح! سنتواصل معك قريباً.':fr?'Votre demande d’adhésion a été enregistrée avec succès !':'Your application has been submitted successfully!');fsEl.hidden=false}f.reset();formStartedAt=Date.now()}
   else fe.textContent=data.message||(a?'تعذّر الإرسال، يرجى المحاولة لاحقاً.':fr?'Envoi impossible, veuillez réessayer plus tard.':'Could not send your application, please try again later.')}
  catch(err){fe.textContent=a?'تعذّر الإرسال، تحقق من الاتصال بالإنترنت.':fr?'Envoi impossible, vérifiez votre connexion Internet.':'Could not send, please check your connection.'}
  finally{tsToken='';if(tsWidgetId!==null&&window.turnstile)try{window.turnstile.reset(tsWidgetId)}catch(err){}if(b)b.disabled=false}});

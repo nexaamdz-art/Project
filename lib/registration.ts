@@ -628,14 +628,19 @@ export async function processRegister(
         dbRecentIp++;
         if (row.meta?.ipUaHash === ipUaHash || row.ua_summary === ua.slice(0, 120)) dbRecentIpUa++;
       }
-      if (row.email_hash && row.email_hash === emailHash && row.event_type === 'accepted_pending' && rTs >= fifteenMinsAgo) {
+      if (
+        row.email_hash &&
+        row.email_hash === emailHash &&
+        (row.event_type === 'accepted_request' || row.event_type === 'accepted_pending') &&
+        rTs >= fifteenMinsAgo
+      ) {
         dbRecentEmail15m++;
       }
     }
     const dayIso = new Date(oneDayAgo).toISOString();
     const emailDayLogs = await store.select<{ id: string }>(
       'security_logs',
-      `select=id&email_hash=eq.${encodeURIComponent(emailHash)}&event_type=eq.accepted_pending&created_at=gte.${encodeURIComponent(dayIso)}&limit=10`,
+      `select=id&email_hash=eq.${encodeURIComponent(emailHash)}&event_type=in.(accepted_request,accepted_pending)&created_at=gte.${encodeURIComponent(dayIso)}&limit=10`,
     );
     dbRecentEmail24h = emailDayLogs.length;
   } catch {
@@ -887,48 +892,12 @@ export async function processRegister(
       };
     }
 
-    const recentPendingSameEmail = await store.select<{ id: string; created_at: string; expires_at: string }>(
-      'pending_registrations',
-      `select=id,created_at,expires_at&email=ilike.${encodeURIComponent(email)}&verified_at=is.null&order=created_at.desc&limit=1`,
-    );
-    if (recentPendingSameEmail.length > 0) {
-      const createdTs = Date.parse(recentPendingSameEmail[0].created_at || '') || 0;
-      if (now - createdTs < 2 * 60_000) {
-        await logSecurityEvent(store, {
-          eventType: 'rejected_duplicate',
-          reason: 'pending_verification_recent',
-          ipHash,
-          ipMasked,
-          emailHash,
-          uaSummary: ua,
-          meta: { lang, ipUaHash },
-        });
-        return {
-          status: 429,
-          body: {
-            ok: false,
-            code: 'verification_already_sent',
-            message: msgByLang(
-              lang,
-              'تم إرسال رابط تأكيد إلى بريدك الإلكتروني قبل قليل، يرجى تفحص صندوق الوارد.',
-              'Un lien de confirmation vient d’être envoyé à votre adresse e-mail.',
-              'A verification link was just sent to your email. Please check your inbox.',
-            ),
-          },
-        };
-      }
-    }
-
     if (normMsg.length >= 20) {
       const exactContentReq = await store.select<{ id: string }>(
         'requests',
         `select=id&content_hash=eq.${encodeURIComponent(contentHash)}&limit=1`,
       );
-      const exactContentPending = await store.select<{ id: string }>(
-        'pending_registrations',
-        `select=id&content_hash=eq.${encodeURIComponent(contentHash)}&expires_at=gt.${encodeURIComponent(new Date(now).toISOString())}&limit=1`,
-      );
-      if (exactContentReq.length > 0 || exactContentPending.length > 0) {
+      if (exactContentReq.length > 0) {
         await logSecurityEvent(store, {
           eventType: 'rejected_duplicate',
           reason: 'duplicate_content_exact',
@@ -958,11 +927,7 @@ export async function processRegister(
           'requests',
           `select=msg&area=eq.${encodeURIComponent(area)}&order=created_at.desc&limit=35`,
         );
-        const recentPendingSameArea = await store.select<{ msg: string }>(
-          'pending_registrations',
-          `select=msg&area=eq.${encodeURIComponent(area)}&expires_at=gt.${encodeURIComponent(new Date(now).toISOString())}&limit=35`,
-        );
-        for (const row of [...recentSameArea, ...recentPendingSameArea]) {
+        for (const row of recentSameArea) {
           if (row.msg && normalizeText(row.msg).length >= 45 && textSimilarity(msg, row.msg) >= 0.88) {
             await logSecurityEvent(store, {
               eventType: 'rejected_duplicate',
@@ -1016,30 +981,52 @@ export async function processRegister(
     };
   }
 
-  // 6) Store Pending Verification + Send Verification Email
-  const rawToken = randomBytes(32).toString('base64url');
-  const tokenHash = hashValue(salt, 'verify', rawToken);
-  const expiresAt = new Date(now + 30 * 60_000).toISOString();
-
+  // 6) Save Validated Membership Request Directly (No Verification Email Required)
   try {
-    await store.remove('pending_registrations', `email=ilike.${encodeURIComponent(email)}&verified_at=is.null`);
-    await store.insert('pending_registrations', {
-      token_hash: tokenHash,
+    await store.insert('requests', {
       name,
       email,
       dept,
       area,
       msg,
+      consent: true,
       lang,
+      status: 'new',
+      email_verified: false,
       content_hash: contentHash,
       ip_hash: ipHash,
-      expires_at: expiresAt,
     });
   } catch (err) {
-    console.error('[register] pending_insert_failed:', err instanceof Error ? err.message.slice(0, 120) : 'unknown');
+    const errText = err instanceof Error ? err.message : '';
+    if (/23505|duplicate key|unique/i.test(errText)) {
+      await logSecurityEvent(store, {
+        eventType: 'rejected_duplicate',
+        reason: 'email_already_registered',
+        ipHash,
+        ipMasked,
+        emailHash,
+        uaSummary: ua,
+        meta: { lang, ipUaHash },
+      });
+      return {
+        status: 409,
+        body: {
+          ok: false,
+          code: 'already_registered',
+          message: msgByLang(
+            lang,
+            'تم التقديم بهذا البريد الإلكتروني مسبقاً. شكراً لاهتمامك!',
+            'Une demande a déjà été envoyée avec cet e-mail. Merci !',
+            'This email has already been used to apply. Thank you!',
+          ),
+        },
+      };
+    }
+
+    console.error('[register] request_insert_failed:', errText.slice(0, 120) || 'unknown');
     await logSecurityEvent(store, {
       eventType: 'service_error',
-      reason: 'pending_insert_failed',
+      reason: 'request_insert_failed',
       ipHash,
       ipMasked,
       emailHash,
@@ -1061,53 +1048,10 @@ export async function processRegister(
     };
   }
 
-  const baseUrl = resolveBaseUrl(env, input.headers);
-  const verifyUrl = `${baseUrl}/api/verify-email?token=${encodeURIComponent(rawToken)}`;
-  const emailMsg = buildVerificationEmail({ name, lang, verifyUrl });
-
-  try {
-    const sendFn = deps?.sendEmail ?? ((o) => defaultSendEmail(env, o));
-    await sendFn({
-      to: email,
-      subject: emailMsg.subject,
-      html: emailMsg.html,
-      replyTo: env.REPLY_TO || env.ADMIN_EMAIL,
-    });
-  } catch (err) {
-    console.error('[register] verification_email_failed:', err instanceof Error ? err.message.slice(0, 120) : 'unknown');
-    try {
-      await store.remove('pending_registrations', `token_hash=eq.${encodeURIComponent(tokenHash)}`);
-    } catch {
-      /* ignore cleanup error */
-    }
-    await logSecurityEvent(store, {
-      eventType: 'service_error',
-      reason: 'verification_email_failed',
-      ipHash,
-      ipMasked,
-      emailHash,
-      uaSummary: ua,
-      meta: { lang, ipUaHash },
-    });
-    return {
-      status: 502,
-      body: {
-        ok: false,
-        code: 'email_send_failed',
-        message: msgByLang(
-          lang,
-          'تعذّر إرسال رسالة التحقق إلى بريدك الآن، يرجى المحاولة بعد قليل.',
-          'Impossible d’envoyer l’e-mail de confirmation pour le moment, veuillez réessayer.',
-          'Could not send your verification email right now. Please try again shortly.',
-        ),
-      },
-    };
-  }
-
   memEntry.accepted = true;
   await logSecurityEvent(store, {
-    eventType: 'accepted_pending',
-    reason: 'verification_email_sent',
+    eventType: 'accepted_request',
+    reason: 'request_saved',
     ipHash,
     ipMasked,
     emailHash,
@@ -1116,15 +1060,15 @@ export async function processRegister(
   });
 
   return {
-    status: 202,
+    status: 201,
     body: {
       ok: true,
-      code: 'verification_sent',
+      code: 'registered',
       message: msgByLang(
         lang,
-        'تم إرسال رابط تأكيد إلى بريدك الإلكتروني — افتح الرسالة واضغط على الرابط لإتمام تسجيلك.',
-        'Un lien de confirmation a été envoyé à votre adresse e-mail — cliquez dessus pour valider votre inscription.',
-        'A verification link has been sent to your email — open it to confirm your application.',
+        'تم إرسال طلب انتسابك بنجاح! سنتواصل معك قريباً.',
+        'Votre demande d’adhésion a été enregistrée avec succès ! Nous vous contacterons bientôt.',
+        'Your application has been submitted successfully! We will contact you soon.',
       ),
     },
   };

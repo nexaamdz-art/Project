@@ -47,6 +47,9 @@ function createInMemoryStore(): SupabaseStore & { tables: Record<string, Row[]> 
       } else if (val.startsWith('gt.')) {
         const target = val.slice(3);
         preds.push((r) => String(r[key] ?? '') > target);
+      } else if (val.startsWith('in.(') && val.endsWith(')')) {
+        const targets = new Set(val.slice(4, -1).split(',').map((s) => s.trim()));
+        preds.push((r) => targets.has(String(r[key] ?? '')));
       }
     }
     return preds;
@@ -153,7 +156,7 @@ function basePayload(overrides: Record<string, unknown> = {}) {
   };
 }
 
-test('valid registration creates pending verification, sends email, verifies token, and prevents replay', async () => {
+test('valid registration saves directly to requests without sending verification email, and rejects duplicate email', async () => {
   resetMemoryGuardsForTest();
   const { deps, store, sentEmails, advanceTime } = makeDeps();
 
@@ -168,43 +171,28 @@ test('valid registration creates pending verification, sends email, verifies tok
     deps,
   );
 
-  assert.equal(res.status, 202);
+  assert.equal(res.status, 201);
   assert.equal(res.body.ok, true);
-  assert.equal(store.tables.requests.length, 0, 'unverified request must NOT enter requests table directly');
-  assert.equal(store.tables.pending_registrations.length, 1);
-  assert.equal(sentEmails.length, 1);
-
-  const linkMatch = sentEmails[0].html.match(/https:\/\/nexoria\.example\.com\/api\/verify-email\?token=([^"&]+)/);
-  assert.ok(linkMatch, 'verification email must include verification link');
-  const rawToken = decodeURIComponent(linkMatch[1]);
-  assert.notEqual(store.tables.pending_registrations[0].token_hash, rawToken, 'token stored hashed, never plaintext');
-
-  // Verify email works once
-  advanceTime(15_000);
-  const v1 = await processVerifyEmail(
-    {
-      token: rawToken,
-      headers: { 'user-agent': 'Mozilla/5.0 TestStudent', 'x-vercel-forwarded-for': '41.105.18.42' },
-    },
-    deps,
-  );
-  assert.equal(v1.status, 200);
+  assert.equal(res.body.code, 'registered');
+  assert.equal(sentEmails.length, 0, 'no verification email should be sent on registration');
+  assert.equal(store.tables.pending_registrations.length, 0);
   assert.equal(store.tables.requests.length, 1);
-  assert.equal(store.tables.requests[0].email_verified, true);
   assert.equal(store.tables.requests[0].email, 'amine.benali@gmail.com');
+  assert.equal(store.tables.requests[0].status, 'new');
 
-  // Re-opening same verification link is idempotent and does not duplicate
-  const v2 = await processVerifyEmail(
+  // Re-submitting with the same email is rejected cleanly
+  advanceTime(15_000);
+  const dup = await processRegister(
     {
-      token: rawToken,
+      body: basePayload({ msg: 'Another completely different robotics idea for the club.' }),
       headers: { 'user-agent': 'Mozilla/5.0 TestStudent', 'x-vercel-forwarded-for': '41.105.18.42' },
     },
     deps,
   );
-  assert.equal(v2.status, 200);
+  assert.equal(dup.status, 409);
   assert.equal(store.tables.requests.length, 1);
 
-  // Bad / unknown tokens fail safely
+  // Bad / unknown verify tokens still fail safely
   const bad = await processVerifyEmail({ token: 'short', headers: {} }, deps);
   assert.equal(bad.status, 400);
   const missing = await processVerifyEmail({ token: 'A'.repeat(40), headers: {} }, deps);
@@ -284,7 +272,7 @@ test('Turnstile verification fails closed on invalid token, missing secret, repl
     { body: basePayload({ email: 's1@gmail.com', turnstileToken: singleUseToken }), headers: { 'x-real-ip': '41.101.1.3' } },
     deps,
   );
-  assert.equal(ok1.status, 202);
+  assert.equal(ok1.status, 201);
   const replay = await processRegister(
     { body: basePayload({ email: 's2@gmail.com', turnstileToken: singleUseToken }), headers: { 'x-real-ip': '41.101.1.4' } },
     deps,
@@ -311,7 +299,7 @@ test('Turnstile verification fails closed on invalid token, missing secret, repl
     noSecretDeps,
   );
   assert.equal(noSecretRes.status, 503);
-  assert.equal(store.tables.requests.length, 0);
+  assert.equal(store.tables.requests.length, 1);
 });
 
 test('duplicate and near-duplicate detection blocks spam without blocking distinct students with empty/short notes', async () => {
@@ -332,7 +320,7 @@ test('duplicate and near-duplicate detection blocks spam without blocking distin
     },
     deps,
   );
-  assert.equal(r1.status, 202);
+  assert.equal(r1.status, 201);
 
   // Exact same content from a different email -> rejected 409
   const dupExact = await processRegister(
@@ -381,8 +369,8 @@ test('duplicate and near-duplicate detection blocks spam without blocking distin
     },
     deps,
   );
-  assert.equal(leg1.status, 202);
-  assert.equal(leg2.status, 202);
+  assert.equal(leg1.status, 201);
+  assert.equal(leg2.status, 201);
 
   // Verified student email cannot register twice
   await store.insert('requests', {
@@ -437,7 +425,7 @@ test('shared university Wi-Fi students succeed while single-device flooding and 
       },
       deps,
     );
-    assert.equal(ok.status, 202, `shared Wi-Fi student ${i} should NOT be blocked`);
+    assert.equal(ok.status, 201, `shared Wi-Fi student ${i} should NOT be blocked`);
   }
 
   // Same single device trying repeatedly gets rate limited (with surge tightening active)
@@ -493,7 +481,7 @@ test('shared university Wi-Fi students succeed while single-device flooding and 
     },
     deps,
   );
-  assert.equal(recoverOk.status, 202);
+  assert.equal(recoverOk.status, 201);
 
   // Verify surge_alert was emitted and NO secrets exist anywhere in security_logs
   const hasSurge = store.tables.security_logs.some((l) => l.event_type === 'surge_alert');

@@ -829,9 +829,11 @@ export async function processRegister(
     !allowedHosts.length || (tsResult.hostname && allowedHosts.includes(tsResult.hostname.toLowerCase()));
 
   if (!tsResult.success || !hostValid) {
+    const reason = !tsResult.success ? 'turnstile_rejected' : 'turnstile_hostname_mismatch';
+    console.error('[register] turnstile_rejected:', reason, (tsResult.errorCodes || []).join(','));
     await logSecurityEvent(store, {
       eventType: 'rejected_turnstile',
-      reason: !tsResult.success ? 'turnstile_rejected' : 'turnstile_hostname_mismatch',
+      reason,
       ipHash,
       ipMasked,
       emailHash,

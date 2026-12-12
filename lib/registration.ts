@@ -177,15 +177,16 @@ export function extractClientIp(headers: Record<string, string | string[] | unde
 }
 
 export function createSupabaseStore(env: RegEnv): SupabaseStore {
-  const baseUrl = (env.SUPABASE_URL || '').replace(/\/+$/, '');
-  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const baseUrl = (env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const serviceKey = (env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   if (!baseUrl || !serviceKey) {
     throw new Error('supabase_server_not_configured');
   }
-  const baseHeaders = {
+  const isJwt = /^eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\./.test(serviceKey);
+  const baseHeaders: Record<string, string> = {
     apikey: serviceKey,
-    Authorization: `Bearer ${serviceKey}`,
     'Content-Type': 'application/json',
+    ...(isJwt ? { Authorization: `Bearer ${serviceKey}` } : {}),
   };
 
   async function request<T>(method: string, path: string, body?: unknown, prefer = 'return=representation'): Promise<T[]> {

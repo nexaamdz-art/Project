@@ -4,6 +4,7 @@
  */
 window.ASTRAMIND_CONFIG = {
   email: "nexa.am.dz@gmail.com",
+  turnstileSiteKey: "",
   social: {
     youtube: "https://youtube.com/@your-channel",
     instagram: "https://instagram.com/your_username",

@@ -254,20 +254,35 @@ async function defaultSendEmail(
   env: RegEnv,
   opts: { to: string; subject: string; html: string; replyTo?: string },
 ): Promise<void> {
+  const gmailUrl = (env.GMAIL_WEBHOOK_URL || '').trim();
+  const gmailSecret = (env.GMAIL_SECRET || '').trim();
+  const resendKey = (env.RESEND_API_KEY || '').trim();
+  const fromEmail = (env.FROM_EMAIL || '').trim();
+  const replyTo = (opts.replyTo || env.REPLY_TO || env.ADMIN_EMAIL || 'nexa.am.dz@gmail.com').trim();
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 8000);
+  const timer = setTimeout(() => controller.abort(), 18000);
   try {
-    if (env.GMAIL_WEBHOOK_URL) {
-      const res = await fetch(env.GMAIL_WEBHOOK_URL, {
+    if (gmailUrl) {
+      if (!/^https:\/\//i.test(gmailUrl)) {
+        throw new Error('gmail_invalid_url_not_https');
+      }
+      if (/\/dev(\?|$)/i.test(gmailUrl)) {
+        throw new Error('gmail_dev_url_must_be_exec');
+      }
+      const res = await fetch(gmailUrl, {
         method: 'POST',
         redirect: 'follow',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify({
-          secret: env.GMAIL_SECRET || '',
+          secret: gmailSecret,
           to: opts.to,
           subject: opts.subject,
           html: opts.html,
-          replyTo: opts.replyTo || env.REPLY_TO || env.ADMIN_EMAIL || 'nexa.am.dz@gmail.com',
+          replyTo,
         }),
         signal: controller.signal,
       });
@@ -278,25 +293,28 @@ async function defaultSendEmail(
       } catch {
         /* ignore */
       }
+      if (!parsed && /^\s*</.test(txt)) {
+        throw new Error(`gmail_access_not_anyone_http_${res.status}`);
+      }
       if (!res.ok || !parsed?.ok) {
-        throw new Error(`gmail_send_failed:${(parsed?.error || txt).slice(0, 120)}`);
+        throw new Error(`gmail_send_failed:http_${res.status}:${(parsed?.error || txt).slice(0, 100)}`);
       }
       return;
     }
 
-    if (env.RESEND_API_KEY && env.FROM_EMAIL) {
+    if (resendKey && fromEmail) {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
+          Authorization: `Bearer ${resendKey}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          from: env.FROM_EMAIL,
+          from: fromEmail,
           to: [opts.to],
           subject: opts.subject,
           html: opts.html,
-          ...(opts.replyTo ? { reply_to: [opts.replyTo] } : {}),
+          ...(replyTo ? { reply_to: [replyTo] } : {}),
         }),
         signal: controller.signal,
       });
@@ -380,8 +398,9 @@ function buildVerificationPage(opts: { ok: boolean; lang: Lang; title: string; m
 }
 
 function resolveBaseUrl(env: RegEnv, headers: Record<string, string | string[] | undefined>): string {
-  if (env.SITE_URL && /^https?:\/\//i.test(env.SITE_URL)) {
-    return env.SITE_URL.replace(/\/+$/, '');
+  const siteUrl = (env.SITE_URL || '').trim();
+  if (siteUrl && /^https?:\/\//i.test(siteUrl)) {
+    return siteUrl.replace(/\/+$/, '');
   }
   const read = (k: string) => {
     const v = headers[k];

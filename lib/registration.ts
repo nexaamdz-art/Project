@@ -970,7 +970,8 @@ export async function processRegister(
         }
       }
     }
-  } catch {
+  } catch (err) {
+    console.error('[register] database_check_failed:', err instanceof Error ? err.message.slice(0, 120) : 'unknown');
     await logSecurityEvent(store, {
       eventType: 'service_error',
       reason: 'database_check_failed',
@@ -1014,7 +1015,8 @@ export async function processRegister(
       ip_hash: ipHash,
       expires_at: expiresAt,
     });
-  } catch {
+  } catch (err) {
+    console.error('[register] pending_insert_failed:', err instanceof Error ? err.message.slice(0, 120) : 'unknown');
     await logSecurityEvent(store, {
       eventType: 'service_error',
       reason: 'pending_insert_failed',
@@ -1051,7 +1053,8 @@ export async function processRegister(
       html: emailMsg.html,
       replyTo: env.REPLY_TO || env.ADMIN_EMAIL,
     });
-  } catch {
+  } catch (err) {
+    console.error('[register] verification_email_failed:', err instanceof Error ? err.message.slice(0, 120) : 'unknown');
     try {
       await store.remove('pending_registrations', `token_hash=eq.${encodeURIComponent(tokenHash)}`);
     } catch {

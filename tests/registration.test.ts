@@ -472,6 +472,29 @@ test('shared university Wi-Fi students succeed while single-device flooding and 
   }
   assert.equal(blocked, true, 'single-device flood must be blocked with 429');
 
+  // Verify service_error logs do not count toward email rate limit
+  resetMemoryGuardsForTest();
+  const sErrStore = store;
+  for (let k = 0; k < 5; k++) {
+    await sErrStore.insert('security_logs', {
+      event_type: 'service_error',
+      reason: 'database_check_failed',
+      ip_hash: 'h-err',
+      ip_masked: '41.105.*.*',
+      email_hash: 'ignored',
+      ua_summary: 'Mobile',
+      meta: {},
+    });
+  }
+  const recoverOk = await processRegister(
+    {
+      body: basePayload({ email: 'recover.student@gmail.com', msg: 'Legitimate student retrying after outage.' }),
+      headers: { 'x-vercel-forwarded-for': '41.105.60.1', 'user-agent': 'StudentMobile/1.0' },
+    },
+    deps,
+  );
+  assert.equal(recoverOk.status, 202);
+
   // Verify surge_alert was emitted and NO secrets exist anywhere in security_logs
   const hasSurge = store.tables.security_logs.some((l) => l.event_type === 'surge_alert');
   assert.equal(hasSurge, true);

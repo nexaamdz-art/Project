@@ -63,7 +63,7 @@ const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const TOKEN_RE = /^[A-Za-z0-9_-]{32,128}$/;
 const HOST_RE = /^[a-z0-9.-]+(:\d+)?$/i;
 
-const memRateEvents: Array<{ ts: number; ipHash: string; ipUaHash: string; emailHash: string }> = [];
+const memRateEvents: Array<{ ts: number; ipHash: string; ipUaHash: string; emailHash: string; accepted?: boolean }> = [];
 const memUsedTurnstileTokens = new Map<string, number>();
 let lastSurgeAlertTs = 0;
 
@@ -602,14 +602,14 @@ export async function processRegister(
       `select=ip_hash,email_hash,ua_summary,created_at,event_type,meta&created_at=gte.${encodeURIComponent(sinceIso)}&order=created_at.desc&limit=250`,
     );
     for (const row of recentLogs) {
-      if (row.event_type === 'surge_alert') continue;
+      if (row.event_type === 'surge_alert' || row.event_type === 'service_error' || row.event_type === 'rejected_rate_limit') continue;
       const rTs = Date.parse(row.created_at || '') || 0;
       if (rTs >= fiveMinsAgo) dbGlobal5m++;
       if (row.ip_hash === ipHash && rTs >= tenMinsAgo) {
         dbRecentIp++;
         if (row.meta?.ipUaHash === ipUaHash || row.ua_summary === ua.slice(0, 120)) dbRecentIpUa++;
       }
-      if (row.email_hash && row.email_hash === emailHash && rTs >= fifteenMinsAgo) {
+      if (row.email_hash && row.email_hash === emailHash && row.event_type === 'accepted_pending' && rTs >= fifteenMinsAgo) {
         dbRecentEmail15m++;
       }
     }
@@ -626,8 +626,8 @@ export async function processRegister(
   const memGlobal5m = memRateEvents.filter((e) => e.ts >= fiveMinsAgo).length;
   const memIp10m = memRateEvents.filter((e) => e.ts >= tenMinsAgo && e.ipHash === ipHash).length;
   const memIpUa10m = memRateEvents.filter((e) => e.ts >= tenMinsAgo && e.ipUaHash === ipUaHash).length;
-  const memEmail15m = memRateEvents.filter((e) => e.ts >= fifteenMinsAgo && e.emailHash === emailHash).length;
-  const memEmail24h = memRateEvents.filter((e) => e.ts >= oneDayAgo && e.emailHash === emailHash).length;
+  const memEmail15m = memRateEvents.filter((e) => e.ts >= fifteenMinsAgo && e.emailHash === emailHash && e.accepted).length;
+  const memEmail24h = memRateEvents.filter((e) => e.ts >= oneDayAgo && e.emailHash === emailHash && e.accepted).length;
 
   const global5m = Math.max(dbGlobal5m, memGlobal5m);
   const ip10m = Math.max(dbRecentIp, memIp10m);
@@ -649,12 +649,12 @@ export async function processRegister(
     });
   }
 
-  const ipUaCap = inSurge ? 3 : 6;
-  const ipCap = 30; // Generous shared university Wi-Fi threshold
+  const ipUaCap = inSurge ? 4 : 8;
+  const ipCap = 35; // Generous shared university Wi-Fi threshold
 
-  if (email15m >= 2 || email24h >= 4 || ipUa10m >= ipUaCap || ip10m >= ipCap) {
+  if (email15m >= 3 || email24h >= 5 || ipUa10m >= ipUaCap || ip10m >= ipCap) {
     const rateReason =
-      email15m >= 2 || email24h >= 4
+      email15m >= 3 || email24h >= 5
         ? 'rate_limit_email'
         : ipUa10m >= ipUaCap
           ? 'rate_limit_device'
@@ -683,7 +683,8 @@ export async function processRegister(
     };
   }
 
-  memRateEvents.push({ ts: now, ipHash, ipUaHash, emailHash });
+  const memEntry = { ts: now, ipHash, ipUaHash, emailHash, accepted: false };
+  memRateEvents.push(memEntry);
 
   // 4) Cloudflare Turnstile Server-Side Verification (Fail-Closed!)
   const turnstileSecret = (env.TURNSTILE_SECRET_KEY || '').trim();
@@ -1084,6 +1085,7 @@ export async function processRegister(
     };
   }
 
+  memEntry.accepted = true;
   await logSecurityEvent(store, {
     eventType: 'accepted_pending',
     reason: 'verification_email_sent',
